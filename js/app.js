@@ -57,15 +57,14 @@ function applyServiceName() {
 function syncNav() {
   document.querySelectorAll("#view-nav a[data-view]").forEach((link) => {
     const active = link.dataset.view === state.view;
-    link.parentElement.classList.toggle("govuk-service-navigation__item--active", active);
+    link.parentElement.classList.toggle("is-active", active);
     link.href = viewHref(link.dataset.view);
     if (active) {
       link.setAttribute("aria-current", "page");
-      link.innerHTML = `<strong class="govuk-service-navigation__active-fallback">${escapeHtml(link.dataset.label)}</strong>`;
     } else {
       link.removeAttribute("aria-current");
-      link.textContent = link.dataset.label;
     }
+    link.textContent = link.dataset.label;
   });
 }
 
@@ -87,7 +86,7 @@ function fillMilestones(roadmap) {
 function showLoadError(message) {
   document.getElementById("view-heading-text").textContent = viewCopy(state.view, {}).heading;
   document.getElementById("view-intro").textContent = "";
-  document.getElementById("results").innerHTML = `<div class="govuk-error-summary" role="alert" aria-labelledby="error-summary-title"><h2 class="govuk-error-summary__title" id="error-summary-title">There is a problem</h2><div class="govuk-error-summary__body"><p class="govuk-body">${escapeHtml(message)}</p></div></div>`;
+  document.getElementById("results").innerHTML = `<div class="error-banner" role="alert" aria-labelledby="error-summary-title"><h2 class="error-banner__title" id="error-summary-title">There is a problem</h2><p class="body-text">${escapeHtml(message)}</p></div>`;
 }
 
 function renderDynamic({ focusHeading = false } = {}) {

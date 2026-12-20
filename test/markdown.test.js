@@ -11,7 +11,7 @@ test("escapes raw HTML", () => {
   assert.equal(html.includes("<script>"), false);
   assert.equal(html.includes("<img"), false);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.match(html, /<h4 class="govuk-heading-s">&lt;img src=x onerror=alert\(1\)&gt;<\/h4>/);
+  assert.match(html, /<h4 class="heading-sm">&lt;img src=x onerror=alert\(1\)&gt;<\/h4>/);
 });
 
 test("renders headings, task lists and safe links", () => {
@@ -19,7 +19,7 @@ test("renders headings, task lists and safe links", () => {
     "## Acceptance criteria\n\n- [ ] Set a threshold\n- [x] Notify the owner\n\nSee #26 and [docs](https://example.com/docs).\n\n[bad](javascript:alert(1))",
     { issueBaseUrl },
   );
-  assert.match(html, /<h4 class="govuk-heading-s">Acceptance criteria<\/h4>/);
+  assert.match(html, /<h4 class="heading-sm">Acceptance criteria<\/h4>/);
   assert.match(html, /Not completed:.*Set a threshold/);
   assert.match(html, /Completed:.*Notify the owner/);
   assert.match(html, /href="https:\/\/github.com\/GregFowler\/Demo-Product-Map-Repo\/issues\/26"/);

@@ -6,13 +6,13 @@ It is published with GitHub Pages from the root of `main`:
 
 https://gregfowler.github.io/GitHub-Product-Roadmap-Tool/
 
-This is a planning prototype. It is not an official government service, and it does not use the GOV.UK crown.
+This is a planning prototype. The page uses GitHub’s light-mode visual style.
 
 The sample data is the public repository [GregFowler/Demo-Product-Map-Repo](https://github.com/GregFowler/Demo-Product-Map-Repo) and the public project [Demo Product Roadmap](https://github.com/users/GregFowler/projects/2).
 
 ## Views
 
-Use the links in the service header. The address keeps the view, the milestone filter on Epics and Stories, and a demo date, for example `?view=epics&milestone=1&date=2027-01-18`.
+Use the underline tabs in the header. The address keeps the view, the milestone filter on Epics and Stories, and a demo date, for example `?view=epics&milestone=1&date=2027-01-18`.
 
 | View | What it shows |
 | --- | --- |
@@ -130,10 +130,10 @@ npm start
 
 ## Accessibility
 
-The page uses the GOV.UK Frontend stylesheet (vendored under `vendor/govuk`, version 6.6.0, MIT) for typography, tags, summary cards, tables, details and form controls. The service header is the GOV.UK service navigation pattern, with the service name “Demo-Product-Map-Repo” and no crown logo. The main content is a little wider than the GOV.UK 960px container (1200px), and keeps the same side gutters.
+The page uses GitHub’s light-mode palette, system font stack, 1px borders, muted canvas surfaces, underline tabs, labels, counters, tables and expandable sections. The header shows the repository name “Demo-Product-Map-Repo”. The main content is 1200px wide, with side gutters that stay usable on a narrow screen.
 
 - Skip link, one `h1` (caption “Product roadmap”, with the view name as the main heading), and headings nested as view → milestone, column or month → detail
 - Native `<details>` disclosures, so they work on a keyboard and on touch without a hover. On milestone rows and epic cards, the title is a separate link from the disclosure
-- Status is text, not colour alone. Milestone bars are green, blue or grey and the dates next to each bar include Now, Next or Later. Epic columns use a pale green, pale blue and grey background as well as a text tag
-- Below the GOV.UK mobile breakpoint, each milestone title stacks above its bar and the axis shows quarters instead of months. Epic columns stack below the same breakpoint. Story months are a vertical list at every width. On a wide screen each month is a table. On a narrow screen each row stacks into labelled lines. Nothing on the page scrolls sideways
+- Status is text, not colour alone. Milestone bars are green, blue or grey and the dates next to each bar include Now, Next or Later. Epic columns use a pale green, pale blue and muted canvas background as well as a text label
+- Below the mobile breakpoint, each milestone title stacks above its bar and the axis shows quarters instead of months. Epic columns stack below the same breakpoint. Story months are a vertical list at every width. On a wide screen each month is a table. On a narrow screen each row stacks into labelled lines. Nothing on the page scrolls sideways
 - Markdown is escaped before a small set of headings, lists, task lists and `http(s)` links is applied
