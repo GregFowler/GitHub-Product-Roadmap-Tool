@@ -22,13 +22,13 @@ function renderInline(raw, issueBaseUrl) {
       const parts = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
       const href = parts?.[2]?.trim() ?? "";
       if (/^https?:\/\//i.test(href)) {
-        html += `<a class="govuk-link" href="${escapeHtml(href)}">${escapeHtml(parts[1])}</a>`;
+        html += `<a class="link" href="${escapeHtml(href)}">${escapeHtml(parts[1])}</a>`;
       } else {
         html += escapeHtml(token);
       }
     } else if (token.startsWith("#") && issueBaseUrl) {
       const number = token.slice(1);
-      html += `<a class="govuk-link" href="${escapeHtml(`${issueBaseUrl}/${number}`)}">${escapeHtml(token)}</a>`;
+      html += `<a class="link" href="${escapeHtml(`${issueBaseUrl}/${number}`)}">${escapeHtml(token)}</a>`;
     } else {
       html += escapeHtml(token);
     }
@@ -50,13 +50,13 @@ export function renderMarkdown(source, { issueBaseUrl } = {}) {
 
   function flushParagraph() {
     if (paragraph.length === 0) return;
-    blocks.push(`<p class="govuk-body">${renderInline(paragraph.join(" "), issueBaseUrl)}</p>`);
+    blocks.push(`<p class="body-text">${renderInline(paragraph.join(" "), issueBaseUrl)}</p>`);
     paragraph = [];
   }
 
   function flushList() {
     if (!list) return;
-    blocks.push(`<ul class="govuk-list govuk-list--bullet">${list.items.join("")}</ul>`);
+    blocks.push(`<ul class="list">${list.items.join("")}</ul>`);
     list = null;
   }
 
@@ -76,7 +76,7 @@ export function renderMarkdown(source, { issueBaseUrl } = {}) {
       flushParagraph();
       flushList();
       blocks.push(
-        `<h4 class="govuk-heading-s">${renderInline(heading[2], issueBaseUrl)}</h4>`,
+        `<h4 class="heading-sm">${renderInline(heading[2], issueBaseUrl)}</h4>`,
       );
       continue;
     }
@@ -91,7 +91,7 @@ export function renderMarkdown(source, { issueBaseUrl } = {}) {
       const hidden = done ? "Completed: " : "Not completed: ";
       const mark = done ? "☑" : "☐";
       list.items.push(
-        `<li><span class="govuk-visually-hidden">${hidden}</span><span aria-hidden="true">${mark} </span>${renderInline(task[2], issueBaseUrl)}</li>`,
+        `<li><span class="visually-hidden">${hidden}</span><span aria-hidden="true">${mark} </span>${renderInline(task[2], issueBaseUrl)}</li>`,
       );
       continue;
     }

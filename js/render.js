@@ -16,10 +16,10 @@ const STATUS_TEXT = {
 };
 
 const STATUS_MODIFIER = {
-  now: "green",
-  next: "turquoise",
-  later: "grey",
-  unscheduled: "orange",
+  now: "now",
+  next: "next",
+  later: "later",
+  unscheduled: "unscheduled",
 };
 
 const PLURALS = {
@@ -35,48 +35,48 @@ function plural(count, word) {
 }
 
 function tag(text, modifier = "") {
-  const className = modifier ? `govuk-tag govuk-tag--${modifier}` : "govuk-tag";
-  return `<strong class="${className}">${escapeHtml(text)}</strong>`;
+  const className = modifier ? `label label--${modifier}` : "label";
+  return `<span class="${className}">${escapeHtml(text)}</span>`;
 }
 
 function statusTag(status) {
-  return tag(STATUS_TEXT[status] || status, STATUS_MODIFIER[status] || "grey");
+  return tag(STATUS_TEXT[status] || status, STATUS_MODIFIER[status] || "later");
 }
 
 function stateTag(state) {
-  return state === "closed" ? tag("Closed", "red") : "";
+  return state === "closed" ? tag("Closed", "closed") : "";
 }
 
 function priorityTag(labels) {
   const raw = (labels || []).find((label) => label.startsWith("priority:"));
   if (!raw) return "";
   const level = raw.split(":").slice(1).join(":").trim().toLowerCase();
-  const modifier = level === "high" ? "red" : level === "medium" ? "yellow" : "grey";
+  const modifier = level === "high" ? "danger" : level === "medium" ? "attention" : "muted";
   const text = `${level.charAt(0).toUpperCase()}${level.slice(1)} priority`;
   return tag(text, modifier);
 }
 
 function issueLink(url, title) {
-  return `<a class="govuk-link" href="${escapeHtml(url)}">${escapeHtml(title)}</a>`;
+  return `<a class="link" href="${escapeHtml(url)}">${escapeHtml(title)}</a>`;
 }
 
 function githubTitleLink(url, title, className = "") {
-  const classes = ["govuk-link", className].filter(Boolean).join(" ");
-  return `<a class="${classes}" href="${escapeHtml(url)}">${escapeHtml(title)}<span class="govuk-visually-hidden"> on GitHub</span></a>`;
+  const classes = ["link", className].filter(Boolean).join(" ");
+  return `<a class="${classes}" href="${escapeHtml(url)}">${escapeHtml(title)}<span class="visually-hidden"> on GitHub</span></a>`;
 }
 
 function summaryList(rows) {
   const body = rows
     .map(
-      ([key, valueHtml]) => `<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">${escapeHtml(key)}</dt><dd class="govuk-summary-list__value">${valueHtml}</dd></div>`,
+      ([key, valueHtml]) => `<div class="meta-list__row"><dt class="meta-list__key">${escapeHtml(key)}</dt><dd class="meta-list__value">${valueHtml}</dd></div>`,
     )
     .join("");
-  return `<dl class="govuk-summary-list govuk-summary-list--no-border">${body}</dl>`;
+  return `<dl class="meta-list">${body}</dl>`;
 }
 
 function sprintRangeLabel(stories) {
   const numbers = stories.map((story) => story.sprint).filter((sprint) => Number.isInteger(sprint));
-  if (numbers.length === 0) return { text: "Unscheduled", modifier: "orange" };
+  if (numbers.length === 0) return { text: "Unscheduled", modifier: "unscheduled" };
   const earliest = Math.min(...numbers);
   const latest = Math.max(...numbers);
   if (earliest === latest) return { text: `Sprint ${earliest}`, modifier: "" };
@@ -85,30 +85,30 @@ function sprintRangeLabel(stories) {
 
 function descriptionHtml(markdown, issueBaseUrl) {
   const rendered = renderMarkdown(markdown, { issueBaseUrl });
-  return rendered || `<p class="govuk-body">No description has been added on GitHub.</p>`;
+  return rendered ? `<div class="markdown">${rendered}</div>` : `<p class="body-text">No description has been added on GitHub.</p>`;
 }
 
 function storyItems(stories) {
-  if (!stories.length) return `<p class="govuk-body">No stories.</p>`;
+  if (!stories.length) return `<p class="body-text">No stories.</p>`;
   const items = stories
     .slice()
     .sort((a, b) => (a.sprint ?? 999) - (b.sprint ?? 999) || a.number - b.number)
     .map((story) => {
       const label = story.sprint ? `Sprint ${story.sprint}` : "Unscheduled";
-      const modifier = story.sprint ? "" : "orange";
+      const modifier = story.sprint ? "" : "unscheduled";
       const dates = story.sprintStart
-        ? ` <span class="govuk-body-s">(${escapeHtml(formatDateRange(story.sprintStart, story.sprintEnd))})</span>`
+        ? ` <span class="body-text-sm">(${escapeHtml(formatDateRange(story.sprintStart, story.sprintEnd))})</span>`
         : "";
       return `<li>${issueLink(story.url, story.title)} ${tag(label, modifier)}${dates}</li>`;
     })
     .join("");
-  return `<ul class="govuk-list">${items}</ul>`;
+  return `<ul class="list">${items}</ul>`;
 }
 
 function renderEpicBlock(epic, index) {
   const stories = index.storiesByEpic.get(epic.number) || [];
   const range = sprintRangeLabel(stories);
-  return `<li><p class="govuk-body">${issueLink(epic.url, epic.title)} ${tag(range.text, range.modifier)} ${stateTag(epic.state)}</p>${storyItems(stories)}</li>`;
+  return `<li><p class="body-text">${issueLink(epic.url, epic.title)} ${tag(range.text, range.modifier)} ${stateTag(epic.state)}</p>${storyItems(stories)}</li>`;
 }
 
 function renderMilestoneChildren(milestone, index) {
@@ -116,27 +116,27 @@ function renderMilestoneChildren(milestone, index) {
   const seen = new Set();
   let html = "";
   if (features.length === 0) {
-    html += `<p class="govuk-body">No features are assigned to this milestone.</p>`;
+    html += `<p class="body-text">No features are assigned to this milestone.</p>`;
   }
   for (const feature of features) {
     const epics = [...(index.epicsByFeature.get(feature.number) || [])]
       .filter((epic) => epic.milestone === milestone.number)
       .sort((a, b) => a.number - b.number);
     epics.forEach((epic) => seen.add(epic.number));
-    html += `<h4 class="govuk-heading-s">${issueLink(feature.url, feature.title)} ${priorityTag(feature.labels)} ${stateTag(feature.state)}</h4>`;
+    html += `<h4 class="heading-sm">${issueLink(feature.url, feature.title)} ${priorityTag(feature.labels)} ${stateTag(feature.state)}</h4>`;
     html += epics.length
-      ? `<ul class="govuk-list">${epics.map((epic) => renderEpicBlock(epic, index)).join("")}</ul>`
-      : `<p class="govuk-body">No epics under this feature for this milestone.</p>`;
+      ? `<ul class="list">${epics.map((epic) => renderEpicBlock(epic, index)).join("")}</ul>`
+      : `<p class="body-text">No epics under this feature for this milestone.</p>`;
   }
   const extra = [...(index.epicsByMilestone.get(milestone.number) || [])].filter((epic) => !seen.has(epic.number));
   if (extra.length) {
-    html += `<h4 class="govuk-heading-s">Other epics on this milestone</h4><ul class="govuk-list">${extra.map((epic) => renderEpicBlock(epic, index)).join("")}</ul>`;
+    html += `<h4 class="heading-sm">Other epics on this milestone</h4><ul class="list">${extra.map((epic) => renderEpicBlock(epic, index)).join("")}</ul>`;
   }
   return html;
 }
 
 function details(label, title, body) {
-  return `<details class="govuk-details"><summary class="govuk-details__summary"><span class="govuk-details__summary-text">${escapeHtml(label)}<span class="govuk-visually-hidden"> for ${escapeHtml(title)}</span></span></summary><div class="govuk-details__text">${body}</div></details>`;
+  return `<details class="disclosure"><summary class="disclosure__summary"><span class="disclosure__summary-text">${escapeHtml(label)}<span class="visually-hidden"> for ${escapeHtml(title)}</span></span></summary><div class="disclosure__text">${body}</div></details>`;
 }
 
 function milestoneDetail(entry, model, issueBaseUrl) {
@@ -154,9 +154,9 @@ function milestoneDetail(entry, model, issueBaseUrl) {
       ["Earliest sprint", escapeHtml(entry.classification.earliestSprint ? `Sprint ${entry.classification.earliestSprint}` : "Unscheduled")],
       ["Scope", escapeHtml(scope)],
     ])}
-    <h3 class="govuk-heading-s">Description</h3>
+    <h3 class="heading-sm">Description</h3>
     ${descriptionHtml(milestone.description, issueBaseUrl)}
-    <h3 class="govuk-heading-s">Features, epics and stories</h3>
+    <h3 class="heading-sm">Features, epics and stories</h3>
     ${renderMilestoneChildren(milestone, index)}
   `;
   return details("Show description and child items", milestone.title, body);
@@ -177,7 +177,7 @@ function laneGrid(months) {
 function todayMarker(fraction, { flag = false, label = "" } = {}) {
   const left = `clamp(0px, calc(${cssPercent(fraction)} - 1px), calc(100% - 2px))`;
   if (flag) {
-    return `<div class="app-timeline__today-flag" style="left: ${left}"><span class="govuk-visually-hidden">${escapeHtml(label)}</span></div>`;
+    return `<div class="app-timeline__today-flag" style="left: ${left}"><span class="visually-hidden">${escapeHtml(label)}</span></div>`;
   }
   return `<div class="app-timeline__today" style="left: ${left}" aria-hidden="true"></div>`;
 }
@@ -219,7 +219,7 @@ function timelineTrack(entry, scale) {
       ${marker}
       <div class="app-timeline__bar app-timeline__bar--${modifier}" role="img" aria-label="${escapeHtml(alternative)}" style="left: ${cssPercent(placement.left)}; width: ${cssPercent(placement.width)};"></div>
     </div>
-    <p class="govuk-body-s app-timeline__dates${align}" style="--from: ${from}" aria-hidden="true">${escapeHtml(visible)}</p>
+    <p class="body-text-sm app-timeline__dates${align}" style="--from: ${from}" aria-hidden="true">${escapeHtml(visible)}</p>
   </div>`;
 }
 
@@ -228,7 +228,7 @@ function timelineItem(entry, model, scale, issueBaseUrl) {
   const closed = stateTag(milestone.state);
   return `<article class="app-timeline__item">
     <div class="app-timeline__label">
-      <h2 class="govuk-heading-s app-timeline__title">${githubTitleLink(milestone.url, milestone.title)}</h2>
+      <h2 class="heading-sm app-timeline__title">${githubTitleLink(milestone.url, milestone.title)}</h2>
       ${closed ? `<p class="app-timeline__tags">${closed}</p>` : ""}
     </div>
     ${timelineTrack(entry, scale)}
@@ -238,7 +238,7 @@ function timelineItem(entry, model, scale, issueBaseUrl) {
 
 function renderTimeline(model, roadmap) {
   const entries = model.milestones || [];
-  if (entries.length === 0) return `<p class="govuk-body">Nothing matches these filters.</p>`;
+  if (entries.length === 0) return `<p class="body-text">Nothing matches these filters.</p>`;
   const issueBaseUrl = `${roadmap.source.repoUrl}/issues`;
   const scale = timelineScale(entries.map((entry) => entry.span), model.today);
   const legend = `<ul class="app-timeline__legend">
@@ -260,37 +260,33 @@ function epicCard(entry, model, issueBaseUrl) {
   const featureHtml = feature ? issueLink(feature.url, feature.title) : "Not linked";
   const milestoneHtml = milestone ? issueLink(milestone.url, milestone.title) : "Not linked";
   const body = `
-    <h4 class="govuk-heading-s">Description</h4>
+    <h4 class="heading-sm">Description</h4>
     ${descriptionHtml(epic.body, issueBaseUrl)}
-    <h4 class="govuk-heading-s">Stories</h4>
+    <h4 class="heading-sm">Stories</h4>
     ${storyItems(entry.stories)}
   `;
-  return `<article class="govuk-summary-card roadmap-card">
-    <div class="govuk-summary-card__title-wrapper">
-      <h3 class="govuk-summary-card__title">${githubTitleLink(epic.url, epic.title, "roadmap-card__title-link")}</h3>
-    </div>
-    <div class="govuk-summary-card__content">
-      <p class="roadmap-card__tags">${statusTag(entry.classification.status)} ${stateTag(epic.state)} ${tag(range.text, range.modifier)}</p>
-      ${excerpt ? `<p class="govuk-body">${escapeHtml(excerpt)}</p>` : ""}
-      ${summaryList([
-        ["Feature", featureHtml],
-        ["Milestone", milestoneHtml],
-        ["Stories", escapeHtml(plural(entry.stories.length, "story"))],
-      ])}
-      ${details("Show description and child items", epic.title, body)}
-    </div>
+  return `<article class="roadmap-card">
+    <h3 class="roadmap-card__title">${githubTitleLink(epic.url, epic.title, "roadmap-card__title-link")}</h3>
+    <p class="roadmap-card__tags">${statusTag(entry.classification.status)} ${stateTag(epic.state)} ${tag(range.text, range.modifier)}</p>
+    ${excerpt ? `<p class="body-text">${escapeHtml(excerpt)}</p>` : ""}
+    ${summaryList([
+      ["Feature", featureHtml],
+      ["Milestone", milestoneHtml],
+      ["Stories", escapeHtml(plural(entry.stories.length, "story"))],
+    ])}
+    ${details("Show description and child items", epic.title, body)}
   </article>`;
 }
 
 function renderBoard(columns, cardRenderer) {
   const total = COLUMNS.reduce((sum, column) => sum + columns[column.id].length, 0);
-  if (total === 0) return `<p class="govuk-body">Nothing matches these filters.</p>`;
+  if (total === 0) return `<p class="body-text">Nothing matches these filters.</p>`;
   return `<div class="app-board">${COLUMNS.map((column) => {
     const entries = columns[column.id];
     return `<section class="app-column app-column--${column.id}" aria-labelledby="column-${column.id}">
-      <h2 class="govuk-heading-m" id="column-${column.id}">${column.title} <span class="app-count">(${entries.length})</span></h2>
-      <p class="govuk-body-s">${column.hint}</p>
-      ${entries.length ? entries.map(cardRenderer).join("") : `<p class="govuk-body">No items.</p>`}
+      <h2 class="heading-md" id="column-${column.id}">${column.title} <span class="counter">${entries.length}</span></h2>
+      <p class="body-text-sm app-column__hint">${column.hint}</p>
+      ${entries.length ? entries.map(cardRenderer).join("") : `<p class="body-text">No items.</p>`}
     </section>`;
   }).join("")}</div>`;
 }
@@ -321,11 +317,11 @@ function linkedName(item) {
 }
 
 function issueStateTag(state) {
-  return state === "closed" ? tag("Closed", "grey") : tag("Open");
+  return state === "closed" ? tag("Closed", "closed") : tag("Open", "open");
 }
 
 function sprintCell(story) {
-  if (!story.sprint) return tag("Unscheduled", "orange");
+  if (!story.sprint) return tag("Unscheduled", "unscheduled");
   const dates = story.sprintStart && story.sprintEnd
     ? `<span class="app-sprint__dates">${escapeHtml(formatDateRange(story.sprintStart, story.sprintEnd)).replace(/ (\d{4})/g, "\u00a0$1")}</span>`
     : "";
@@ -335,29 +331,29 @@ function sprintCell(story) {
 function storyRow(story, index) {
   const epic = index.epics.get(story.epic) || null;
   const milestone = index.milestones.get(story.milestone) || null;
-  return `<tr class="govuk-table__row" role="row">
-    <th scope="row" role="rowheader" class="govuk-table__header app-stories-table__story" data-label="Story">${issueLink(story.url, story.title)}</th>
-    <td role="cell" class="govuk-table__cell app-stories-table__epic" data-label="Epic">${linkedName(epic)}</td>
-    <td role="cell" class="govuk-table__cell app-stories-table__milestone" data-label="Milestone">${linkedName(milestone)}</td>
-    <td role="cell" class="govuk-table__cell app-stories-table__sprint" data-label="Sprint">${sprintCell(story)}</td>
-    <td role="cell" class="govuk-table__cell app-stories-table__status" data-label="Status">${issueStateTag(story.state)}</td>
+  return `<tr class="data-table__row" role="row">
+    <th scope="row" role="rowheader" class="data-table__header app-stories-table__story" data-label="Story">${issueLink(story.url, story.title)}</th>
+    <td role="cell" class="data-table__cell app-stories-table__epic" data-label="Epic">${linkedName(epic)}</td>
+    <td role="cell" class="data-table__cell app-stories-table__milestone" data-label="Milestone">${linkedName(milestone)}</td>
+    <td role="cell" class="data-table__cell app-stories-table__sprint" data-label="Sprint">${sprintCell(story)}</td>
+    <td role="cell" class="data-table__cell app-stories-table__status" data-label="Status">${issueStateTag(story.state)}</td>
   </tr>`;
 }
 
 function storyTable(stories, index, caption) {
   const rows = stories.slice().sort(compareStories).map((story) => storyRow(story, index)).join("");
-  return `<table class="govuk-table app-stories-table" role="table">
-    <caption class="govuk-table__caption govuk-visually-hidden">${escapeHtml(caption)}</caption>
-    <thead class="govuk-table__head" role="rowgroup">
-      <tr class="govuk-table__row" role="row">
-        <th scope="col" role="columnheader" class="govuk-table__header app-stories-table__story">Story</th>
-        <th scope="col" role="columnheader" class="govuk-table__header app-stories-table__epic">Epic</th>
-        <th scope="col" role="columnheader" class="govuk-table__header app-stories-table__milestone">Milestone</th>
-        <th scope="col" role="columnheader" class="govuk-table__header app-stories-table__sprint">Sprint</th>
-        <th scope="col" role="columnheader" class="govuk-table__header app-stories-table__status">Status</th>
+  return `<table class="data-table app-stories-table" role="table">
+    <caption class="visually-hidden">${escapeHtml(caption)}</caption>
+    <thead class="data-table__head" role="rowgroup">
+      <tr class="data-table__row" role="row">
+        <th scope="col" role="columnheader" class="data-table__header app-stories-table__story">Story</th>
+        <th scope="col" role="columnheader" class="data-table__header app-stories-table__epic">Epic</th>
+        <th scope="col" role="columnheader" class="data-table__header app-stories-table__milestone">Milestone</th>
+        <th scope="col" role="columnheader" class="data-table__header app-stories-table__sprint">Sprint</th>
+        <th scope="col" role="columnheader" class="data-table__header app-stories-table__status">Status</th>
       </tr>
     </thead>
-    <tbody class="govuk-table__body" role="rowgroup">${rows}</tbody>
+    <tbody class="data-table__body" role="rowgroup">${rows}</tbody>
   </table>`;
 }
 
@@ -368,22 +364,22 @@ function monthStartsOpen(month, model) {
 }
 
 function monthSection({ id, heading, summaryHtml, open, modifier = "", body }) {
-  const classes = ["govuk-details", "app-month", modifier].filter(Boolean).join(" ");
+  const classes = ["disclosure", "app-month", modifier].filter(Boolean).join(" ");
   return `<details class="${classes}"${open ? " open" : ""}>
-    <summary class="govuk-details__summary">
-      <span class="govuk-details__summary-text">
-        <h2 class="govuk-heading-m app-month__heading" id="${escapeHtml(id)}">${escapeHtml(heading)}</h2>
-        <p class="govuk-body-s app-month__sprints">${summaryHtml}</p>
+    <summary class="disclosure__summary">
+      <span class="disclosure__summary-text">
+        <h2 class="heading-md app-month__heading" id="${escapeHtml(id)}">${escapeHtml(heading)}</h2>
+        <p class="body-text-sm app-month__sprints">${summaryHtml}</p>
       </span>
     </summary>
-    <div class="govuk-details__text">${body}</div>
+    <div class="disclosure__text">${body}</div>
   </details>`;
 }
 
 function renderStories(model, roadmap) {
   const sprints = roadmap.sprints || [];
   if (model.monthGroups.length === 0 && model.unscheduledStories.length === 0) {
-    return `<p class="govuk-body">Nothing matches these filters.</p>`;
+    return `<p class="body-text">Nothing matches these filters.</p>`;
   }
   const months = model.monthGroups
     .map((month) => monthSection({
@@ -432,11 +428,11 @@ export function currentSprintText(sprint) {
 
 export function renderAsOf(model, { dateError = "", includeSprint = true } = {}) {
   const error = dateError
-    ? `<p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ${escapeHtml(dateError)}</p>`
+    ? `<p class="error-message"><span class="visually-hidden">Error:</span> ${escapeHtml(dateError)}</p>`
     : "";
-  if (!includeSprint) return error ? `<div class="govuk-inset-text">${error}</div>` : "";
+  if (!includeSprint) return error ? `<div class="flash">${error}</div>` : "";
   const sprint = model.currentSprint;
-  return `<div class="govuk-inset-text"><p class="govuk-body">Current sprint is <strong>${escapeHtml(sprint.title)}</strong> (${escapeHtml(formatDateRange(sprint.start, sprint.end))}).</p>${error}</div>`;
+  return `<div class="flash"><p class="body-text">Current sprint is <strong>${escapeHtml(sprint.title)}</strong> (${escapeHtml(formatDateRange(sprint.start, sprint.end))}).</p>${error}</div>`;
 }
 
 export function renderViewStatus(model, view, options = {}) {

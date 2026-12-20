@@ -1,57 +1,49 @@
 <!DOCTYPE html>
-<html lang="en" class="govuk-template">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <title>Demo-Product-Map-Repo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Milestones, epics and stories for Demo-Product-Map-Repo, grouped into Now, Next and Later.">
-    <meta name="theme-color" content="#f4f8fb">
+    <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="vendor/govuk/govuk-frontend.min.css">
     <link rel="stylesheet" href="css/app.css">
   </head>
-  <body class="govuk-template__body">
-    <script>document.body.className += " js-enabled";</script>
-    <a href="#main-content" class="govuk-skip-link">Skip to main content</a>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <section class="govuk-service-navigation" aria-label="Service information">
-      <div class="govuk-width-container">
-        <div class="govuk-service-navigation__container">
-          <span class="govuk-service-navigation__service-name">
-            <a href="./" class="govuk-service-navigation__link" id="service-name">Demo-Product-Map-Repo</a>
-          </span>
-          <nav aria-label="Roadmap views" class="govuk-service-navigation__wrapper">
-            <ul class="govuk-service-navigation__list" id="view-nav">
-              <li class="govuk-service-navigation__item govuk-service-navigation__item--active">
-                <a class="govuk-service-navigation__link" href="?view=milestones" data-view="milestones" data-label="Milestones" aria-current="page">
-                  <strong class="govuk-service-navigation__active-fallback">Milestones</strong>
-                </a>
-              </li>
-              <li class="govuk-service-navigation__item">
-                <a class="govuk-service-navigation__link" href="?view=epics" data-view="epics" data-label="Epics">Epics</a>
-              </li>
-              <li class="govuk-service-navigation__item">
-                <a class="govuk-service-navigation__link" href="?view=stories" data-view="stories" data-label="Stories">Stories</a>
-              </li>
-            </ul>
-          </nav>
-        </div>
+    <header class="site-header">
+      <div class="page-container site-header__inner">
+        <a href="./" class="site-header__name" id="service-name">Demo-Product-Map-Repo</a>
+        <nav aria-label="Roadmap views" class="underline-nav">
+          <ul class="underline-nav__list" id="view-nav">
+            <li class="underline-nav__item is-active">
+              <a class="underline-nav__link" href="?view=milestones" data-view="milestones" data-label="Milestones" aria-current="page">Milestones</a>
+            </li>
+            <li class="underline-nav__item">
+              <a class="underline-nav__link" href="?view=epics" data-view="epics" data-label="Epics">Epics</a>
+            </li>
+            <li class="underline-nav__item">
+              <a class="underline-nav__link" href="?view=stories" data-view="stories" data-label="Stories">Stories</a>
+            </li>
+          </ul>
+        </nav>
       </div>
-    </section>
+    </header>
 
-    <div class="govuk-width-container">
-      <main class="govuk-main-wrapper" id="main-content">
-        <h1 class="govuk-heading-l" id="view-heading" tabindex="-1">
-          <span class="govuk-caption-l" id="page-caption">Product roadmap</span>
+    <div class="page-container">
+      <main class="main" id="main-content" tabindex="-1">
+        <h1 class="page-heading" id="view-heading" tabindex="-1">
+          <span class="page-caption" id="page-caption">Product roadmap</span>
           <span id="view-heading-text">Milestones</span>
         </h1>
-        <p class="govuk-body" id="view-intro">Loading roadmap…</p>
-        <p id="app-status" class="govuk-visually-hidden" aria-live="polite"></p>
+        <p class="body-text" id="view-intro">Loading roadmap…</p>
+        <p id="app-status" class="visually-hidden" aria-live="polite"></p>
 
         <div id="filters" class="app-filters" hidden>
-          <div class="govuk-form-group">
-            <label class="govuk-label" for="milestone-filter">Milestone</label>
-            <select class="govuk-select" id="milestone-filter" name="milestone">
+          <div class="form-group">
+            <label class="form-label" for="milestone-filter">Milestone</label>
+            <select class="form-select" id="milestone-filter" name="milestone">
               <option value="">All milestones</option>
             </select>
           </div>
@@ -63,8 +55,8 @@
     </div>
 
     <noscript>
-      <div class="govuk-width-container">
-        <p class="govuk-body">This page needs JavaScript to show the roadmap.</p>
+      <div class="page-container">
+        <p class="body-text">This page needs JavaScript to show the roadmap.</p>
       </div>
     </noscript>
     <script type="module" src="js/app.js"></script>

@@ -125,23 +125,23 @@ test("rendered milestone detail escapes markdown and lists child sprints", () =>
   assert.match(html, /&lt;script&gt;/);
   assert.match(
     html,
-    /<h2 class="govuk-heading-s app-timeline__title"><a class="govuk-link" href="https:\/\/example\/m\/1">Outcome 1<span class="govuk-visually-hidden"> on GitHub<\/span><\/a><\/h2>/,
+    /<h2 class="heading-sm app-timeline__title"><a class="link" href="https:\/\/example\/m\/1">Outcome 1<span class="visually-hidden"> on GitHub<\/span><\/a><\/h2>/,
   );
   assert.match(html, /class="app-timeline"/);
   assert.match(html, /Not scheduled/);
   assert.equal(html.includes("app-column"), false);
   assert.equal(html.includes("Current sprint is"), false);
   assert.equal(html.includes("View on GitHub"), false);
-  assert.equal(html.includes("govuk-summary-card__actions"), false);
+  assert.equal(html.includes("summary-card__actions"), false);
   const stories = renderResults(model, "stories", roadmap);
   assert.match(stories, /November 2026/);
   assert.match(stories, /Epic search/);
   assert.equal(stories.includes("app-timeline"), false);
   assert.equal(stories.includes("Scroll sideways"), false);
   const november = monthSection(stories, "November 2026");
-  assert.match(november, /<details class="govuk-details app-month" open>/);
+  assert.match(november, /<details class="disclosure app-month" open>/);
   assert.match(november, /Sprint 1 \(23 November to 6 December 2026\)/);
-  assert.match(november, /class="govuk-table app-stories-table"/);
+  assert.match(november, /class="data-table app-stories-table"/);
   assert.match(november, /data-label="Story"/);
   assert.match(november, /data-label="Epic"/);
   assert.match(november, /data-label="Milestone"/);
@@ -149,19 +149,19 @@ test("rendered milestone detail escapes markdown and lists child sprints", () =>
   assert.match(november, /data-label="Status"/);
   assert.match(november, /href="https:\/\/example\/8"/);
   assert.match(november, /href="https:\/\/example\/26"/);
-  assert.match(november, /<strong class="govuk-tag">Sprint 1<\/strong>/);
-  assert.match(november, /<strong class="govuk-tag">Open<\/strong>/);
+  assert.match(november, /<span class="label">Sprint 1<\/span>/);
+  assert.match(november, /<span class="label label--open">Open<\/span>/);
   assert.equal(november.includes("story-card"), false);
   assert.equal(november.includes("Show description"), false);
   const january = monthSection(stories, "January 2027");
-  assert.match(january, /<details class="govuk-details app-month">/);
+  assert.match(january, /<details class="disclosure app-month">/);
   assert.doesNotMatch(january, / open>/);
   const epics = renderResults(model, "epics", roadmap);
   assert.match(epics, /Feature catalogue/);
   assert.match(epics, /Outcome 1/);
   assert.match(
     epics,
-    /<h3 class="govuk-summary-card__title"><a class="govuk-link roadmap-card__title-link" href="https:\/\/example\/8">Epic search<span class="govuk-visually-hidden"> on GitHub<\/span><\/a><\/h3>/,
+    /<h3 class="roadmap-card__title"><a class="link roadmap-card__title-link" href="https:\/\/example\/8">Epic search<span class="visually-hidden"> on GitHub<\/span><\/a><\/h3>/,
   );
   assert.equal(epics.includes("View on GitHub"), false);
 });
@@ -186,7 +186,9 @@ test("the service name is the configured repository", async () => {
   assert.match(html, new RegExp(`id="service-name"[^>]*>${name}</a>`));
   assert.match(html, /id="page-caption">Product roadmap<\/span>/);
   assert.equal(html.includes("Product roadmap for"), false);
-  assert.equal(html.includes("govuk-phase-banner"), false);
+  assert.equal(html.includes("phase-banner"), false);
+  assert.equal(html.includes("govuk"), false);
+  assert.equal(html.includes("vendor/govuk"), false);
   assert.equal(html.includes("github-token"), false);
   assert.equal(html.includes("snapshot-meta"), false);
   assert.equal(html.includes("Load live data"), false);
@@ -195,11 +197,14 @@ test("the service name is the configured repository", async () => {
   assert.match(html, /id="milestone-filter"/);
   const css = await readFile(new URL("../css/app.css", import.meta.url), "utf8");
   assert.match(css, /max-width:\s*1200px/);
-  assert.match(css, /#ebf4ef/);
-  assert.match(css, /#edf4f9/);
-  assert.match(css, /#f3f2f1/);
+  assert.match(css, /#f6f8fa/);
+  assert.match(css, /#d0d7de/);
+  assert.match(css, /#d1d9e0/);
+  assert.match(css, /-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans"/);
   assert.equal(css.includes("overflow-x"), false);
   assert.equal(css.includes("story-card"), false);
+  assert.equal(css.includes("govuk"), false);
+  assert.equal(css.includes("GDS Transport"), false);
 });
 
 test("the milestone filter is hidden on the milestones view", () => {
@@ -270,7 +275,7 @@ test("a closed story shows a closed status in the table", () => {
   closed.stories[0].state = "closed";
   const html = renderResults(buildViewModel(closed, { today: "2026-11-17" }), "stories", closed);
   const november = monthSection(html, "November 2026");
-  assert.match(november, /data-label="Status">[^<]*<strong class="govuk-tag govuk-tag--grey">Closed<\/strong>/);
+  assert.match(november, /data-label="Status">[^<]*<span class="label label--closed">Closed<\/span>/);
 });
 
 test("count labels use story, epic and milestone plurals", () => {
